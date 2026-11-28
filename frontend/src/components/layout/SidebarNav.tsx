@@ -23,6 +23,7 @@ import {
   MessageSquare,
   Factory,
   ShoppingCart,
+  PackageOpen,
   Bell,
   // PieChart,
 } from "lucide-react";
@@ -140,6 +141,20 @@ export function SidebarNav({ collapsed }: { collapsed: boolean }) {
   const canReadProductionRuns = usePermission("read", "production-runs");
   const canReadProductionFlows = usePermission("read", "production-flows");
   const canReadCustomers = usePermission("read", "customers");
+  const canReadWarehouses = usePermission("read", "warehouses");
+  const canReadWarehouseReceipts = usePermission("read", "warehouse-receipts");
+  const canCreateWarehouseReceipts = usePermission("create", "warehouse-receipts");
+  const canReadWarehouseTransfers = usePermission("read", "warehouse-transfers");
+  const canCreateWarehouseTransfers = usePermission("create", "warehouse-transfers");
+  const canApproveWarehouseTransfers = usePermission("approve", "warehouse-transfers");
+  const canReceiveWarehouseTransfers = usePermission("receive", "warehouse-transfers");
+  const canCreateWarehouseOutbound = usePermission("create", "warehouse-outbound");
+  const canAllocateWarehouseOutbound = usePermission("allocate", "warehouse-outbound");
+  const canProcessWarehouseOutbound = usePermission("process", "warehouse-outbound");
+  const canReadStocktakes = usePermission("read", "stocktakes");
+  const canManageStocktakes = usePermission("manage", "stocktakes");
+  const canCountStocktakes = usePermission("count", "stocktakes");
+  const canUseWarehouse = canReadWarehouses || canReadWarehouseReceipts || canCreateWarehouseReceipts || canReadWarehouseTransfers || canCreateWarehouseTransfers || canApproveWarehouseTransfers || canReceiveWarehouseTransfers || canCreateWarehouseOutbound || canAllocateWarehouseOutbound || canProcessWarehouseOutbound || canReadStocktakes || canManageStocktakes || canCountStocktakes;
   const canReadProduction = canReadProductionRuns || canReadProductionFlows;
   // تعیین کدام dropdown باید باز باشد بر اساس pathname
   const getInitialOpenGroup = (): GroupKey => {
@@ -191,6 +206,20 @@ export function SidebarNav({ collapsed }: { collapsed: boolean }) {
               <span className={collapsed ? "lg:hidden" : ""}>بازرگانی</span>
             </Link>
           </li>
+          {canUseWarehouse && (
+            <li>
+              <Link
+                href="/dashboard/warehouse"
+                className={[
+                  "menu-item group",
+                  isActive("/dashboard/warehouse") ? "menu-item-active" : "menu-item-inactive",
+                ].join(" ")}
+              >
+                <PackageOpen size={20} />
+                <span className={collapsed ? "lg:hidden" : ""}>انبار</span>
+              </Link>
+            </li>
+          )}
           {canReadProduction && (
             <li>
               <Link

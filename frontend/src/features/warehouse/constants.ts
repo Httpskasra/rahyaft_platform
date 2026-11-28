@@ -1,0 +1,10 @@
+import type { DispatchStatus, InvoiceType, OutboundRequestStatus, StocktakeSheetStatus, StocktakeStatus, TransferStatus } from "@/lib/api/warehouse";
+export const transferFa:Record<TransferStatus,string>={REQUESTED:"در انتظار مبدأ",REJECTED:"ردشده",IN_TRANSIT:"در راه",RECEIVED:"دریافت‌شده"};
+export const invoiceFa:Record<InvoiceType,string>={RECEIPT:"ورود کالا",TRANSFER:"انتقال بین انبار",ISSUE:"خروج کالا",ADJUSTMENT:"تعدیل انبارگردانی"};
+export const outboundFa:Record<OutboundRequestStatus,string>={PENDING_ALLOCATION:"منتظر تخصیص",IN_PROGRESS:"در حال انجام",COMPLETED:"تکمیل‌شده",CANCELLED:"لغوشده"};
+export const dispatchFa:Record<DispatchStatus,string>={PENDING_KEEPER:"منتظر انباردار",REJECTED:"ردشده",PREPARING:"در حال آماده‌سازی",READY_FOR_DELIVERY:"آماده تحویل",DELIVERED:"تحویل‌شده"};
+export const stocktakeFa:Record<StocktakeStatus,string>={COUNTING:"در حال شمارش",COMPLETED:"نهایی‌شده",CANCELLED:"لغوشده"};
+export const sheetFa:Record<StocktakeSheetStatus,string>={COUNTING:"در حال شمارش",SUBMITTED:"ارسال‌شده",RETURNED:"برگشت برای اصلاح"};
+export const statusClass:Record<string,string>={REQUESTED:"bg-amber-50 text-amber-700",REJECTED:"bg-rose-50 text-rose-700",IN_TRANSIT:"bg-blue-50 text-blue-700",RECEIVED:"bg-emerald-50 text-emerald-700",PENDING_ALLOCATION:"bg-amber-50 text-amber-700",IN_PROGRESS:"bg-blue-50 text-blue-700",COMPLETED:"bg-emerald-50 text-emerald-700",CANCELLED:"bg-zinc-100 text-zinc-500",PENDING_KEEPER:"bg-amber-50 text-amber-700",PREPARING:"bg-violet-50 text-violet-700",READY_FOR_DELIVERY:"bg-orange-50 text-orange-700",DELIVERED:"bg-emerald-50 text-emerald-700",COUNTING:"bg-indigo-50 text-indigo-700",SUBMITTED:"bg-blue-50 text-blue-700",RETURNED:"bg-rose-50 text-rose-700"};
+export const faDate=(v?:string|null)=>v?new Date(v).toLocaleDateString("fa-IR"):"—";
+export const errorMessage=(e:unknown,fallback="عملیات ناموفق بود")=>{const m=(e as {response?:{data?:{message?:string|string[]}}})?.response?.data?.message;return Array.isArray(m)?m.join("، "):m||fallback};
