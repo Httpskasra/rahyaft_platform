@@ -21,6 +21,15 @@ export const ScopeType = {
 export type ScopeType = (typeof ScopeType)[keyof typeof ScopeType]
 
 
+export const AccountingOperationStatus = {
+  PENDING: 'PENDING',
+  SUCCEEDED: 'SUCCEEDED',
+  FAILED: 'FAILED'
+} as const
+
+export type AccountingOperationStatus = (typeof AccountingOperationStatus)[keyof typeof AccountingOperationStatus]
+
+
 export const DepartmentRelationType = {
   SUPPORTS: 'SUPPORTS',
   COLLABORATES: 'COLLABORATES',

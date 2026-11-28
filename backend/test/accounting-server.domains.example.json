@@ -1,0 +1,9 @@
+{
+  "account-statements": {
+    "AccountNumber": { "From": "", "To": "" },
+    "Date": { "From": "14030101", "To": "14031229" }
+  },
+  "closing-balances": {
+    "Date": { "From": "14031229", "To": "14031229" }
+  }
+}

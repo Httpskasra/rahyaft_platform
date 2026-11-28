@@ -35,6 +35,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { SharedModule } from './common/shared/shared.module';
 import { CommerceModule } from './commerce/commerce.module';
 import { WarehouseModule } from './warehouse/warehouse.module';
+import { AccountingModule } from './accounting/accounting.module';
 
 @Module({
   imports: [
@@ -65,6 +66,7 @@ import { WarehouseModule } from './warehouse/warehouse.module';
     SharedModule,
     CommerceModule,
     WarehouseModule,
+    AccountingModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },

@@ -384,6 +384,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 
 export const ModelName = {
+  AccountingOperation: 'AccountingOperation',
   Department: 'Department',
   DepartmentRelation: 'DepartmentRelation',
   User: 'User',
@@ -485,10 +486,84 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "department" | "departmentRelation" | "user" | "signatureChangeRequest" | "thread" | "threadEntityLink" | "threadParticipant" | "threadAssignment" | "threadMessage" | "threadMention" | "threadAttachment" | "communicationNotification" | "appNotification" | "threadActivity" | "attendance" | "role" | "permission" | "userRole" | "rolePermission" | "form" | "formSubmission" | "formStat" | "formAnalysis" | "productionFlow" | "productionFlowStep" | "productionRun" | "productionRunStep" | "productionStepReview" | "approvalPolicy" | "approvalStep" | "approvalInstance" | "approvalAction" | "userInfo" | "relative" | "repairCase" | "repairItem" | "repairVisit" | "repairStatusLog" | "repairSla" | "repairSlaPolicy" | "notificationEvent" | "customer" | "customerAddress" | "customerContact" | "salesOpportunity" | "customerActivity" | "customerAiAnalysis" | "recruitmentFormTemplate" | "recruitmentFormVersion" | "jobOpening" | "recruitmentApplicant" | "recruitmentApplication" | "recruitmentFormSubmission" | "recruitmentAssignment" | "recruitmentTransition" | "technicalInterviewEvaluation" | "sequenceCounter" | "supplier" | "supplierProduct" | "evaluationTemplate" | "evaluationQuestion" | "supplierEvaluation" | "supplierEvaluationAnswer" | "supplierScoreSetting" | "productType" | "productCategory" | "product" | "pricingSetting" | "productPrice" | "purchaseRequest" | "purchaseRequestItem" | "purchaseOrder" | "purchaseOrderItem" | "purchaseOrderStatusLog" | "warehouse" | "stockItem" | "warehouseInvoice" | "stockTransfer" | "stockTransferLine" | "outboundRequest" | "outboundRequestItem" | "outboundDispatch" | "outboundDispatchLine" | "stocktake" | "stocktakeWarehouse" | "stocktakeLine"
+    modelProps: "accountingOperation" | "department" | "departmentRelation" | "user" | "signatureChangeRequest" | "thread" | "threadEntityLink" | "threadParticipant" | "threadAssignment" | "threadMessage" | "threadMention" | "threadAttachment" | "communicationNotification" | "appNotification" | "threadActivity" | "attendance" | "role" | "permission" | "userRole" | "rolePermission" | "form" | "formSubmission" | "formStat" | "formAnalysis" | "productionFlow" | "productionFlowStep" | "productionRun" | "productionRunStep" | "productionStepReview" | "approvalPolicy" | "approvalStep" | "approvalInstance" | "approvalAction" | "userInfo" | "relative" | "repairCase" | "repairItem" | "repairVisit" | "repairStatusLog" | "repairSla" | "repairSlaPolicy" | "notificationEvent" | "customer" | "customerAddress" | "customerContact" | "salesOpportunity" | "customerActivity" | "customerAiAnalysis" | "recruitmentFormTemplate" | "recruitmentFormVersion" | "jobOpening" | "recruitmentApplicant" | "recruitmentApplication" | "recruitmentFormSubmission" | "recruitmentAssignment" | "recruitmentTransition" | "technicalInterviewEvaluation" | "sequenceCounter" | "supplier" | "supplierProduct" | "evaluationTemplate" | "evaluationQuestion" | "supplierEvaluation" | "supplierEvaluationAnswer" | "supplierScoreSetting" | "productType" | "productCategory" | "product" | "pricingSetting" | "productPrice" | "purchaseRequest" | "purchaseRequestItem" | "purchaseOrder" | "purchaseOrderItem" | "purchaseOrderStatusLog" | "warehouse" | "stockItem" | "warehouseInvoice" | "stockTransfer" | "stockTransferLine" | "outboundRequest" | "outboundRequestItem" | "outboundDispatch" | "outboundDispatchLine" | "stocktake" | "stocktakeWarehouse" | "stocktakeLine"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
+    AccountingOperation: {
+      payload: Prisma.$AccountingOperationPayload<ExtArgs>
+      fields: Prisma.AccountingOperationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AccountingOperationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountingOperationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AccountingOperationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountingOperationPayload>
+        }
+        findFirst: {
+          args: Prisma.AccountingOperationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountingOperationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AccountingOperationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountingOperationPayload>
+        }
+        findMany: {
+          args: Prisma.AccountingOperationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountingOperationPayload>[]
+        }
+        create: {
+          args: Prisma.AccountingOperationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountingOperationPayload>
+        }
+        createMany: {
+          args: Prisma.AccountingOperationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AccountingOperationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountingOperationPayload>[]
+        }
+        delete: {
+          args: Prisma.AccountingOperationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountingOperationPayload>
+        }
+        update: {
+          args: Prisma.AccountingOperationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountingOperationPayload>
+        }
+        deleteMany: {
+          args: Prisma.AccountingOperationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AccountingOperationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AccountingOperationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountingOperationPayload>[]
+        }
+        upsert: {
+          args: Prisma.AccountingOperationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AccountingOperationPayload>
+        }
+        aggregate: {
+          args: Prisma.AccountingOperationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAccountingOperation>
+        }
+        groupBy: {
+          args: Prisma.AccountingOperationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccountingOperationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AccountingOperationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AccountingOperationCountAggregateOutputType> | number
+        }
+      }
+    }
     Department: {
       payload: Prisma.$DepartmentPayload<ExtArgs>
       fields: Prisma.DepartmentFieldRefs
@@ -6892,6 +6967,23 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
+export const AccountingOperationScalarFieldEnum = {
+  id: 'id',
+  idempotencyKey: 'idempotencyKey',
+  requestHash: 'requestHash',
+  operation: 'operation',
+  endpoint: 'endpoint',
+  requestedById: 'requestedById',
+  status: 'status',
+  response: 'response',
+  errorMessage: 'errorMessage',
+  createdAt: 'createdAt',
+  completedAt: 'completedAt'
+} as const
+
+export type AccountingOperationScalarFieldEnum = (typeof AccountingOperationScalarFieldEnum)[keyof typeof AccountingOperationScalarFieldEnum]
+
+
 export const DepartmentScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -8227,14 +8319,6 @@ export const QueryMode = {
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
-export const NullsOrder = {
-  first: 'first',
-  last: 'last'
-} as const
-
-export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
-
-
 export const JsonNullValueFilter = {
   DbNull: DbNull,
   JsonNull: JsonNull,
@@ -8242,6 +8326,14 @@ export const JsonNullValueFilter = {
 } as const
 
 export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 
 
 
@@ -8262,6 +8354,34 @@ export type StringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 
  */
 export type ListStringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'String[]'>
     
+
+
+/**
+ * Reference to a field of type 'AccountingOperationStatus'
+ */
+export type EnumAccountingOperationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AccountingOperationStatus'>
+
+
+
+/**
+ * Reference to a field of type 'AccountingOperationStatus[]'
+ */
+export type ListEnumAccountingOperationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AccountingOperationStatus[]'>
+
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+
 
 
 /**
@@ -8387,20 +8507,6 @@ export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'In
  * Reference to a field of type 'Int[]'
  */
 export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
-    
-
-
-/**
- * Reference to a field of type 'Json'
- */
-export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
-    
-
-
-/**
- * Reference to a field of type 'QueryMode'
- */
-export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 
@@ -9108,6 +9214,7 @@ export type PrismaClientOptions = ({
   queryPlanCacheMaxSize?: number
 }
 export type GlobalOmitConfig = {
+  accountingOperation?: Prisma.AccountingOperationOmit
   department?: Prisma.DepartmentOmit
   departmentRelation?: Prisma.DepartmentRelationOmit
   user?: Prisma.UserOmit

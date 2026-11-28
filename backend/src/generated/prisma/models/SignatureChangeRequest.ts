@@ -517,10 +517,6 @@ export type EnumSignatureChangeRequestStatusFieldUpdateOperationsInput = {
   set?: $Enums.SignatureChangeRequestStatus
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type SignatureChangeRequestCreateWithoutRequesterInput = {
   id?: string
   storageKey: string

@@ -55,6 +55,7 @@ export const PERMISSION_CATALOG = {
   'warehouse-transfers': ['read', 'create', 'approve', 'receive'],
   'warehouse-outbound': ['read', 'create', 'allocate', 'process'],
   stocktakes: ['read', 'manage', 'count'],
+  accounting: ['read', 'post', 'audit'],
 } as const;
 
 export type PermissionResource = keyof typeof PERMISSION_CATALOG;

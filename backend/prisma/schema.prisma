@@ -17,6 +17,30 @@ enum ScopeType {
   ORG_WIDE
 }
 
+enum AccountingOperationStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+model AccountingOperation {
+  id             String                    @id @default(uuid())
+  idempotencyKey String                    @unique
+  requestHash    String
+  operation      String
+  endpoint       String
+  requestedById  String
+  status         AccountingOperationStatus @default(PENDING)
+  response       Json?
+  errorMessage   String?
+  createdAt      DateTime                  @default(now())
+  completedAt    DateTime?
+
+  @@index([status, createdAt])
+  @@index([operation, createdAt])
+  @@index([requestedById, createdAt])
+}
+
 enum DepartmentRelationType {
   SUPPORTS
   COLLABORATES
@@ -1468,6 +1492,7 @@ model TechnicalInterviewEvaluation {
 
   @@index([interviewerId])
 }
+
 // ═══════════════════════════════════════════════════════════════
 // Commerce (بازرگانی) & Warehouse (انبار)
 // ═══════════════════════════════════════════════════════════════
@@ -2156,4 +2181,3 @@ model StocktakeLine {
 
   @@unique([stocktakeWarehouseId, productId])
 }
-

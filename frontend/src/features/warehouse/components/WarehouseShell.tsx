@@ -159,7 +159,7 @@ export function WarehouseShell({ children }: { children: React.ReactNode }) {
                 className={cn(
                   "flex shrink-0 items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold",
                   active
-                    ? "bg-teal-600 text-white"
+                    ? "bg-teal-600 text-dark"
                     : "text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800",
                 )}
               >

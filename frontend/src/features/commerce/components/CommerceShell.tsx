@@ -26,7 +26,7 @@ export function CommerceShell({children}:{children:React.ReactNode}) {
       <div className="flex items-center gap-4"><div className="rounded-2xl bg-white/15 p-3"><PackageSearch size={28}/></div><div><h1 className="text-2xl font-black">بازرگانی</h1><p className="mt-1 text-sm text-indigo-100">از درخواست کالا تا تأمین، خرید، ارزیابی و قیمت‌گذاری</p></div></div>
     </div>
     <nav className="flex gap-2 overflow-x-auto rounded-2xl border border-zinc-200 bg-white p-2 dark:border-zinc-800 dark:bg-zinc-900">
-      {tabs.filter(t=>t.show).map(t=>{const active=path===t.href||path.startsWith(t.href+"/");const Icon=t.icon;return <Link key={t.href} href={t.href} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-bold transition",active?"bg-indigo-600 text-white shadow":"text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800")}><Icon size={17}/>{t.label}</Link>})}
+      {tabs.filter(t=>t.show).map(t=>{const active=path===t.href||path.startsWith(t.href+"/");const Icon=t.icon;return <Link key={t.href} href={t.href} className={cn("flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-bold transition",active?"bg-indigo-600 text-dark shadow":"text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800")}><Icon size={17}/>{t.label}</Link>})}
     </nav>
     {children}
   </div>;

@@ -8,6 +8,7 @@
  *
  * 🟢 You can import this file directly.
  */
+export type * from './models/AccountingOperation.js'
 export type * from './models/Department.js'
 export type * from './models/DepartmentRelation.js'
 export type * from './models/User.js'
