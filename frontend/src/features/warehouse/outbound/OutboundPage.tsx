@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable react-hooks/set-state-in-effect */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -719,7 +720,7 @@ function DispatchDetail({
   canSuppliers: boolean;
   onClose: () => void;
   onSaved: () => void;
-  show: (type: "success" | "error" | "info", message: string) => void;
+  show: (type: "success" | "error", message: string) => void;
 }) {
   const [reason, setReason] = useState("");
   const [video, setVideo] = useState<File | null>(null);

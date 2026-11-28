@@ -40,6 +40,7 @@ const blank = (productId = ""): Line => ({
 });
 export default function ReceiptsPage() {
   const canCreate = usePermission("create", "warehouse-receipts");
+  const canReadProducts = usePermission("read", "products");
   const { toasts, show } = useToast();
   const [orders, setOrders] = useState<IncomingOrder[]>([]);
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
@@ -60,7 +61,7 @@ export default function ReceiptsPage() {
       ]);
       setOrders(o.data);
       setWarehouses(w.data);
-      if (usePermission) setProducts(await commerceApi.products.all());
+      if (canReadProducts) setProducts(await commerceApi.products.all());
     } catch (e) {
       show("error", errorMessage(e, "دریافت سفارش‌های ورودی ناموفق بود"));
     } finally {
@@ -197,7 +198,7 @@ export default function ReceiptsPage() {
             </select>
           </div>
           <div className="mt-5 space-y-3">
-            {lines.map((l, index) => {
+          {lines.map((l) => {
               const p = productById.get(l.productId);
               return (
                 <div

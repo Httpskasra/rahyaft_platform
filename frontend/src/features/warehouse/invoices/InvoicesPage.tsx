@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Eye, FileText, Printer, Search } from "lucide-react";
+import { Eye, Printer, Search } from "lucide-react";
 import { Modal } from "@/components/ui/Modal";
 import { ToastViewport } from "@/components/ui/ToastViewport";
 import { useToast } from "@/hooks/useToast";
