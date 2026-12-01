@@ -1,5 +1,7 @@
+import { RepairFeedbackService } from './feedback/feedback.service';
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   Logger,
@@ -71,6 +73,7 @@ export class RepairsService {
     private readonly caseNumberService: RepairCaseNumberService,
     private readonly statusService: RepairStatusService,
     private readonly notifications: NotificationsService,
+    private readonly feedback: RepairFeedbackService,
   ) {}
   private readonly completedStatuses: RepairStatus[] = [
     RepairStatus.CLOSED,
@@ -98,7 +101,8 @@ export class RepairsService {
       ? new Date(createdAt.getTime() + slaPolicy.targetHours * 3_600_000)
       : null;
 
-    return this.prisma.repairCase.create({
+    const { repair, sms } = await this.prisma.$transaction(async tx => {
+    const repair = await tx.repairCase.create({
       data: {
         caseNumber,
         customerId: dto.customerId,
@@ -117,6 +121,10 @@ export class RepairsService {
         sla: true,
       },
     });
+    return { repair, sms: await this.feedback.prepare(tx, repair, RepairStatus.REGISTERED) };
+    });
+    this.feedback.log(sms);
+    return repair;
   }
 
   // scope === SELF یعنی کاربر (تکنسین) فقط پرونده‌هایی را ببیند که
@@ -1192,11 +1200,12 @@ export class RepairsService {
     }
 
     let updatedRepair: RepairCaseModel;
+    let sms: Awaited<ReturnType<RepairFeedbackService["prepare"]>> = null;
     try {
       updatedRepair = await this.prisma.$transaction(async (tx) => {
         // 2. Update Repair
         const updated = await tx.repairCase.update({
-          where: { id: repairId },
+          where: { id: repairId, status: repair.status },
           data: {
             status: newStatus,
             ...(newStatus === RepairStatus.IN_REPAIR && !repair.startedAt
@@ -1257,6 +1266,7 @@ export class RepairsService {
           },
         });
 
+        sms = await this.feedback.prepare(tx, updated, newStatus);
         return updated;
       });
     } catch (error) {
@@ -1270,8 +1280,12 @@ export class RepairsService {
           );
         }
       }
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+        throw new ConflictException("وضعیت تعمیر تغییر کرده است؛ صفحه را تازه کنید.");
+      }
       throw error;
     }
+    this.feedback.log(sms);
     if (repair.technicianId && repair.technicianId !== user.id) {
       await this.notifications.create({
         userId: repair.technicianId,

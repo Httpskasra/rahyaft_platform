@@ -141,6 +141,7 @@ export function SidebarNav({ collapsed }: { collapsed: boolean }) {
   const canReadProductionRuns = usePermission("read", "production-runs");
   const canReadProductionFlows = usePermission("read", "production-flows");
   const canReadCustomers = usePermission("read", "customers");
+  const canReadRepairFeedback = usePermission("read", "repairs");
   const canReadWarehouses = usePermission("read", "warehouses");
   const canReadWarehouseReceipts = usePermission("read", "warehouse-receipts");
   const canCreateWarehouseReceipts = usePermission("create", "warehouse-receipts");
@@ -447,6 +448,7 @@ export function SidebarNav({ collapsed }: { collapsed: boolean }) {
                       active={isActive("/dashboard/repairs")}
                     />
                   </li>
+                  {canReadRepairFeedback && <li><DropdownItem href="/dashboard/repairs/feedback" label="نظرات و انتقادات" active={isActive("/dashboard/repairs/feedback")} /></li>}
                   {/* <li>
                     <DropdownItem
                       href="/dashboard/repairs/customers"

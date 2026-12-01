@@ -1,0 +1,17 @@
+"use client";
+import { useEffect, useState, useRef } from 'react';
+import axios from 'axios';
+const api = axios.create({baseURL: process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1'});
+function errorText(e: unknown) {
+  const status = axios.isAxiosError(e) ? e.response?.status : undefined;
+  return status === 409 ? 'نظر شما قبلاً ثبت شده است.' : status === 410 ? 'مهلت ثبت نظر به پایان رسیده است.' : status === 404 ? 'این لینک معتبر نیست.' : status === 429 ? 'تعداد درخواست‌ها زیاد است. کمی بعد تلاش کنید.' : 'ارتباط با سامانه برقرار نشد. دوباره تلاش کنید.';
+}
+export default function FeedbackForm({token}: {token: string}) {
+  const [state,setState] = useState<'loading'|'ready'|'done'|'error'>('loading');
+  const [rating,setRating] = useState(0); const [comment,setComment] = useState('');
+  const [error,setError] = useState(''); const [busy,setBusy] = useState(false); const lock = useRef(false);
+  const path = `/repair-feedback/public/${encodeURIComponent(token)}`;
+  useEffect(()=>{const controller = new AbortController(); api.get(path,{signal:controller.signal}).then(()=>setState('ready')).catch(e=>{if(!controller.signal.aborted){setError(errorText(e));setState('error');}}); return ()=>controller.abort();},[path]);
+  async function submit(e: React.FormEvent) {e.preventDefault(); if(lock.current || !rating) return; lock.current=true; setBusy(true); setError(''); try {await api.post(path,{rating,comment});setState('done');} catch(e){setError(errorText(e));if(axios.isAxiosError(e)&&[404,409,410].includes(e.response?.status ?? 0))setState('error');} finally{lock.current=false;setBusy(false);}}
+  return <main dir="rtl" className="min-h-screen bg-gray-100 dark:bg-gray-950 flex items-center justify-center p-5"><section className="w-full max-w-lg rounded-3xl bg-white dark:bg-gray-900 p-7 shadow-xl border border-gray-200 dark:border-gray-800"><div className="text-sm text-blue-600 font-semibold">خدمات پس از فروش</div><h1 className="text-2xl font-bold my-4">نظر شما برای ما مهم است</h1>{state==='loading'?<p>در حال بررسی لینک...</p>:state==='done'?<p role="status" className="text-green-600">از همراهی شما سپاسگزاریم. نظر شما با موفقیت ثبت شد.</p>:state==='error'?<><p role="alert">{error}</p><button className="mt-4 underline" onClick={()=>window.location.reload()}>بررسی مجدد</button></>:<form onSubmit={submit} className="space-y-5"><p>از کیفیت خدمات تعمیرات چقدر رضایت داشتید؟</p><fieldset disabled={busy}><legend className="sr-only">امتیاز از یک تا پنج</legend><div className="flex gap-2 justify-center" dir="ltr">{[1,2,3,4,5].map(n=><button type="button" key={n} aria-label={`${n} از ۵`} aria-pressed={rating===n} onClick={()=>setRating(n)} className={`text-4xl p-1 ${n<=rating?'text-amber-500':'text-gray-300'}`}>★</button>)}</div><div className="flex justify-between text-xs text-gray-500"><span>بسیار راضی</span><span>ناراضی</span></div></fieldset><label className="block">نظر، پیشنهاد یا شکایت شما (اختیاری)<textarea disabled={busy} value={comment} onChange={e=>setComment(e.target.value)} maxLength={2000} rows={5} className="mt-2 w-full border rounded-xl p-3 bg-transparent" placeholder="تجربه خود را بنویسید..."/></label><div className="text-xs text-gray-500">{comment.length} / ۲۰۰۰</div>{error&&<p role="alert" className="text-red-600">{error}</p>}<button disabled={!rating||busy} className="w-full rounded-xl bg-blue-600 text-white py-3 disabled:opacity-50">{busy?'در حال ثبت...':'ثبت نظر'}</button></form>}</section></main>;
+}
