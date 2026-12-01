@@ -53,6 +53,8 @@ export interface RepairTechnician {
   phoneNumber: string;
 }
 
+export interface RepairAccessory { name: string; quantity: number }
+
 export interface RepairCase {
   id: string;
   caseNumber: string;
@@ -63,6 +65,8 @@ export interface RepairCase {
   description: string | null;
   deviceTitle: string;
   serialNumber: string | null;
+  companySerialNumber?: string | null;
+  accessories?: RepairAccessory[];
   problemDescription: string;
   estimatedCost: string | null;
   needCostApproval: boolean;
@@ -169,6 +173,8 @@ export interface CreateRepairDto {
   customerId: string;
   deviceTitle: string;
   serialNumber?: string;
+  companySerialNumber?: string;
+  accessories?: RepairAccessory[];
   problemDescription: string;
   type: RepairType;
 }
@@ -185,20 +191,24 @@ export const repairsApi = {
   create: (body: CreateRepairDto) => apiClient.post<RepairCase>("/repairs", body),
   assignTechnician: (id: string, technicianId: string) =>
     apiClient.patch(`/repairs/${id}/assign`, { technicianId }),
+  updateIntake: (id: string, body: {serialNumber: string; companySerialNumber: string; accessories: RepairAccessory[]}) => apiClient.patch(`/repairs/${id}/intake`, body),
+  resendPod: (id: string) => apiClient.post(`/repairs/${id}/pod/resend`, {}),
   changeStatus: (
     id: string,
     status: RepairStatus,
     reason?: string,
     image?: File,
+    podCode?: string,
   ) => {
     if (image) {
       const body = new FormData();
       body.append("status", status);
       if (reason) body.append("reason", reason);
       body.append("image", image);
+      if (podCode) body.append("podCode", podCode);
       return apiClient.patch(`/repairs/${id}/status`, body);
     }
-    return apiClient.patch(`/repairs/${id}/status`, { status, reason });
+    return apiClient.patch(`/repairs/${id}/status`, { status, reason, podCode });
   },
   getStatusLogImage: (repairId: string, logId: string) =>
     apiClient.get<Blob>(`/repairs/${repairId}/status-logs/${logId}/image`, {

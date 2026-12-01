@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { Phone, Plus, User, UserPlus } from "lucide-react";
-import { repairsApi, type RepairType } from "@/lib/api/repairs";
+import { repairsApi, type RepairType, type RepairAccessory } from "@/lib/api/repairs";
 import type { Customer } from "@/lib/api/customers";
 import { CustomerPickerModal } from "@/components/repairs/CustomerPickerModal";
 import {
@@ -28,9 +28,11 @@ export function CreateRepairModal({
   const [form, setForm] = useState({
     deviceTitle: "",
     serialNumber: "",
+      companySerialNumber: "",
     problemDescription: "",
     type: "" as RepairType | "",
   });
+  const [accessories, setAccessories] = useState<RepairAccessory[]>([]);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(
     null,
   );
@@ -42,10 +44,12 @@ export function CreateRepairModal({
     setForm({
       deviceTitle: "",
       serialNumber: "",
+      companySerialNumber: "",
       problemDescription: "",
       type: "",
     });
     setSelectedCustomer(null);
+    setAccessories([]);
   }, [open]);
 
   const handleSubmit = async () => {
@@ -58,12 +62,17 @@ export function CreateRepairModal({
       showToast("error", "لطفاً تمام فیلدهای الزامی را پر کنید");
       return;
     }
+    if (accessories.some(a => !a.name.trim() || !Number.isInteger(a.quantity) || a.quantity < 1 || a.quantity > 9999)) {
+      showToast("error", "نام و تعداد صحیح اقلام همراه را وارد کنید"); return;
+    }
     setCreating(true);
     try {
       await repairsApi.create({
         customerId: selectedCustomer.id,
         deviceTitle: form.deviceTitle,
         serialNumber: form.serialNumber || undefined,
+        companySerialNumber: form.companySerialNumber || undefined,
+        accessories: accessories.map(a => ({...a, name: a.name.trim()})),
         problemDescription: form.problemDescription,
         type: form.type,
       });
@@ -135,12 +144,23 @@ export function CreateRepairModal({
             required
           />
           <InputField
-            label="شماره سریال"
+            label="شماره سریال روی دستگاه"
             value={form.serialNumber}
             onChange={(v) => setForm((f) => ({ ...f, serialNumber: v }))}
             placeholder="اختیاری"
             ltr
           />
+          <InputField label="شماره سریال شرکت" value={form.companySerialNumber} onChange={v => setForm(f => ({...f, companySerialNumber: v}))} placeholder="اختیاری" ltr />
+          <fieldset className="space-y-2 rounded-xl border border-gray-200 p-3 dark:border-gray-700">
+            <legend className="px-2 text-sm font-medium">اقلام همراه دستگاه</legend>
+            {accessories.length === 0 && <p className="text-xs text-gray-500">بدون اقلام همراه</p>}
+            {accessories.map((item, i) => <div key={i} className="flex items-end gap-2">
+              <label className="flex-1 text-xs">نام قلم<input className="mt-1 w-full rounded-lg border bg-transparent p-2" value={item.name} maxLength={150} onChange={e => setAccessories(xs => xs.map((x,j) => i === j ? {...x,name:e.target.value}:x))} placeholder="مثلاً کابل برق" /></label>
+              <label className="w-20 text-xs">تعداد<input className="mt-1 w-full rounded-lg border bg-transparent p-2" type="number" min={1} max={9999} step={1} value={Number.isNaN(item.quantity) ? "" : item.quantity} onChange={e => setAccessories(xs => xs.map((x,j) => i === j ? {...x,quantity:e.target.valueAsNumber}:x))} /></label>
+              <button type="button" className="rounded-lg border px-2 py-2 text-xs text-red-600" onClick={() => setAccessories(xs => xs.filter((_,j) => j !== i))}>حذف</button>
+            </div>)}
+            <button type="button" disabled={accessories.length >= 50} className="text-sm text-brand-600 disabled:opacity-50" onClick={() => setAccessories(xs => [...xs,{name:"",quantity:1}])}>+ افزودن قلم</button>
+          </fieldset>
           <SelectField
             label="نوع تعمیر"
             value={form.type}

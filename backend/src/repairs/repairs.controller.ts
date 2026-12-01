@@ -18,6 +18,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 
 import { RepairsService } from './repairs.service';
 
+import { UpdateRepairIntakeDto } from './dto/update-repair-intake.dto';
 import { CreateRepairDto } from './dto/create-repair.dto';
 import { AssignTechnicianDto } from './dto/assign-technician.dto';
 import { UpdateRepairStatusDto } from './dto/update-repair-status.dto';
@@ -150,6 +151,18 @@ export class RepairsController {
     return this.repairsService.assignTechnician(id, dto);
   }
 
+  @Patch(':id/intake')
+  @RequirePermission({ action: 'update', resource: 'repairs' })
+  updateIntake(@Param('id') id: string, @Body() dto: UpdateRepairIntakeDto, @Req() req: any) {
+    return this.repairsService.updateIntake(id, dto, req.user, req.matchedPermission);
+  }
+
+  @Post(':id/pod/resend')
+  @RequirePermission({ action: 'update', resource: 'repairs' })
+  resendPod(@Param('id') id: string, @Req() req: any) {
+    return this.repairsService.resendPod(id, req.user, req.matchedPermission);
+  }
+
   @Patch(':id/status')
   @RequirePermission({ action: 'update', resource: 'repairs' })
   @ApiConsumes('application/json', 'multipart/form-data')
@@ -169,6 +182,7 @@ export class RepairsController {
       req.matchedPermission,
       dto.reason,
       image,
+      dto.podCode,
     );
   }
 }

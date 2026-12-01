@@ -853,6 +853,10 @@ model RepairCase {
 
   serialNumber String?
 
+  companySerialNumber String?
+  accessories Json @default("[]")
+  pod RepairDeliveryPod?
+
   problemDescription String
   customer           Customer      @relation(fields: [customerId], references: [id])
   technician         User?         @relation("TechnicianRepairs", fields: [technicianId], references: [id])
@@ -2194,4 +2198,18 @@ model RepairFeedback {
   submittedAt DateTime?
   createdAt DateTime @default(now())
   @@index([submittedAt])
+}
+
+model RepairDeliveryPod {
+  repairCaseId String @id
+  repair RepairCase @relation(fields: [repairCaseId], references: [id], onDelete: Cascade)
+  digest String?
+  mobile String
+  expiresAt DateTime
+  sentAt DateTime
+  attempts Int @default(0)
+  windowStart DateTime
+  sendCount Int @default(1)
+  verifiedAt DateTime?
+  verifiedById String?
 }

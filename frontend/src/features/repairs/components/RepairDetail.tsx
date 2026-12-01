@@ -13,6 +13,7 @@ import type { UserData } from "@/lib/api/users";
 import { DetailInfoRow as InfoRow } from "@/components/ui/DetailInfoRow";
 import { Spinner } from "@/components/ui/Spinner";
 import { StatusTimeline } from "@/components/repairs/StatusTimeline";
+import { RepairDeliveryFields, RepairPrintButtons, RepairAccessoryList } from "@/components/repairs/RepairDeliveryFields";
 import { RepairStatusDetails } from "@/components/repairs/RepairStatusDetails";
 import type { ToastType } from "@/hooks/useToast";
 import { cn } from "@/lib/cn";
@@ -39,6 +40,7 @@ export function RepairDetail({
   const [changingStatus, setChangingStatus] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<RepairStatus | "">("");
   const [statusReason, setStatusReason] = useState("");
+  const [podCode, setPodCode] = useState("");
   const [statusImage, setStatusImage] = useState<File | null>(null);
 
   const [assigningTech, setAssigningTech] = useState(false);
@@ -54,6 +56,7 @@ export function RepairDetail({
     setSelectedTech(initialRepair.technicianId ?? "");
     setSelectedStatus("");
     setStatusReason("");
+    setPodCode("");
     setStatusImage(null);
     repairsApi
       .findOne(initialRepair.id)
@@ -64,6 +67,7 @@ export function RepairDetail({
 
   const handleChangeStatus = async () => {
     if (!selectedStatus) return;
+    if (selectedStatus === "DELIVERED" && !/^[0-9۰-۹٠-٩]{6}$/.test(podCode)) { showToast("error", "کد شش رقمی تحویل را وارد کنید"); return; }
     setChangingStatus(true);
     try {
       await repairsApi.changeStatus(
@@ -71,14 +75,16 @@ export function RepairDetail({
         selectedStatus,
         statusReason || undefined,
         statusImage ?? undefined,
+        selectedStatus === "DELIVERED" ? podCode : undefined,
       );
       showToast("success", "وضعیت تعمیر تغییر یافت");
       setSelectedStatus("");
       setStatusReason("");
       setStatusImage(null);
       onRefresh();
-    } catch {
-      showToast("error", "خطا در تغییر وضعیت");
+    } catch (e: unknown) {
+      const message = (e as {response?: {data?: {message?: string | string[]}}})?.response?.data?.message;
+      showToast("error", Array.isArray(message) ? message[0] : message || "خطا در تغییر وضعیت");
     } finally {
       setChangingStatus(false);
     }
@@ -181,7 +187,7 @@ export function RepairDetail({
               {initialRepair.serialNumber && (
                 <InfoRow
                   icon={<Hash size={15} className="text-cyan-500" />}
-                  label="شماره سریال"
+                  label="شماره سریال روی دستگاه"
                   value={initialRepair.serialNumber}
                   ltr
                 />
@@ -194,6 +200,10 @@ export function RepairDetail({
                 />
               )}
             </div>
+
+            <RepairAccessoryList key={initialRepair.updatedAt} repair={initialRepair} onRefresh={onRefresh} showToast={showToast} />
+            <RepairPrintButtons detail={detail} />
+            {initialRepair.status === "READY_FOR_DELIVERY" && <RepairDeliveryFields repairId={initialRepair.id} code={podCode} onCodeChange={setPodCode} showToast={showToast} disabled={changingStatus} showCode={selectedStatus === "DELIVERED"} />}
 
             <RelatedCommunications entityType="REPAIR" entityId={initialRepair.id} />
 

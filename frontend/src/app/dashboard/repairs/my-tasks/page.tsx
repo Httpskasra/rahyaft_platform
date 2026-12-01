@@ -27,6 +27,7 @@ import {
   type RepairType,
 } from "@/lib/api/repairs";
 import { StatusTimeline } from "@/components/repairs/StatusTimeline";
+import { RepairDeliveryFields, RepairPrintButtons, RepairAccessoryList } from "@/components/repairs/RepairDeliveryFields";
 import { RepairStatusDetails } from "@/components/repairs/RepairStatusDetails";
 import { Spinner } from "@/components/ui/Spinner";
 import { cn } from "@/lib/cn";
@@ -168,6 +169,7 @@ function TaskDetail({ repair: initialRepair, showToast, onRefresh }: { repair: R
   const [changingStatus, setChangingStatus] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState<RepairStatus | "">("");
   const [statusReason, setStatusReason] = useState("");
+  const [podCode, setPodCode] = useState("");
   const [statusImage, setStatusImage] = useState<File | null>(null);
 
   const nextStatuses = STATUS_FLOW[initialRepair.status] ?? [];
@@ -177,6 +179,7 @@ function TaskDetail({ repair: initialRepair, showToast, onRefresh }: { repair: R
     setDetail(null);
     setSelectedStatus("");
     setStatusReason("");
+    setPodCode("");
     setStatusImage(null);
     repairsApi.findOne(initialRepair.id)
       .then((r) => setDetail(r.data))
@@ -186,6 +189,7 @@ function TaskDetail({ repair: initialRepair, showToast, onRefresh }: { repair: R
 
   const handleChangeStatus = async () => {
     if (!selectedStatus) return;
+    if (selectedStatus === "DELIVERED" && !/^[0-9۰-۹٠-٩]{6}$/.test(podCode)) { showToast("error", "کد شش رقمی تحویل را وارد کنید"); return; }
     setChangingStatus(true);
     try {
       await repairsApi.changeStatus(
@@ -193,6 +197,7 @@ function TaskDetail({ repair: initialRepair, showToast, onRefresh }: { repair: R
         selectedStatus,
         statusReason || undefined,
         statusImage ?? undefined,
+        selectedStatus === "DELIVERED" ? podCode : undefined,
       );
       showToast("success", "وضعیت تعمیر تغییر یافت");
       setSelectedStatus("");
@@ -242,9 +247,13 @@ function TaskDetail({ repair: initialRepair, showToast, onRefresh }: { repair: R
               <InfoRow icon={<Hash size={15} className="text-purple-500" />} label="نوع تعمیر" value={TYPE_FA[initialRepair.type]} />
               <InfoRow icon={<Calendar size={15} className="text-gray-500" />} label="تاریخ ثبت" value={formatDate(initialRepair.createdAt)} />
               {initialRepair.serialNumber && (
-                <InfoRow icon={<Hash size={15} className="text-cyan-500" />} label="شماره سریال" value={initialRepair.serialNumber} ltr />
+                <InfoRow icon={<Hash size={15} className="text-cyan-500" />} label="شماره سریال روی دستگاه" value={initialRepair.serialNumber} ltr />
               )}
             </div>
+
+            <RepairAccessoryList repair={initialRepair} />
+            <RepairPrintButtons detail={detail} />
+            {initialRepair.status === "READY_FOR_DELIVERY" && <RepairDeliveryFields repairId={initialRepair.id} code={podCode} onCodeChange={setPodCode} showToast={showToast} disabled={changingStatus} showCode={selectedStatus === "DELIVERED"} />}
 
             <div className="rounded-2xl border border-gray-100 bg-gray-50/50 p-4 dark:border-gray-800 dark:bg-gray-800/30">
               <p className="mb-1 text-xs text-gray-400 dark:text-gray-500">شرح مشکل</p>
@@ -410,7 +419,7 @@ export default function MyTasksPage() {
               <p className="text-sm text-gray-500 dark:text-gray-400">یک درخواست را از ستون چپ انتخاب کنید</p>
             </div>
           ) : (
-            <TaskDetail key={activeTask.id} repair={activeTask} showToast={showToast} onRefresh={fetchData} />
+            <TaskDetail key={`${activeTask.id}-${activeTask.updatedAt}`} repair={activeTask} showToast={showToast} onRefresh={fetchData} />
           )}
         </div>
       </div>

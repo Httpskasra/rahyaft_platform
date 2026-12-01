@@ -66,6 +66,7 @@ export default function RepairsDevicesPage() {
     for (const repair of repairs) {
       const key =
         repair.serialNumber?.trim().toLocaleLowerCase() ||
+        repair.companySerialNumber?.trim().toLocaleLowerCase() ||
         `${repair.deviceTitle.trim().toLocaleLowerCase()}\0${repair.customerId}`;
       if (!byDevice.has(key)) byDevice.set(key, repair);
     }
@@ -112,10 +113,7 @@ export default function RepairsDevicesPage() {
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {devices.map((repair) => (
             <article
-              key={
-                repair.serialNumber ||
-                `${repair.deviceTitle}-${repair.customerId}`
-              }
+              key={repair.id}
               className="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
@@ -131,7 +129,7 @@ export default function RepairsDevicesPage() {
                       dir="ltr">
                       <Hash size={11} />
                       {repair.serialNumber || "بدون شماره سریال"}
-                    </p>
+                    </p>{repair.companySerialNumber && <p className="text-xs text-gray-500">سریال شرکت: <span dir="ltr">{repair.companySerialNumber}</span></p>}
                   </div>
                 </div>
                 <span

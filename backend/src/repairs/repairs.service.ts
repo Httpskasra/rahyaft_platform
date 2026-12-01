@@ -1,3 +1,4 @@
+import { issuePod, verifyPod } from './services/repair-pod';
 import { RepairFeedbackService } from './feedback/feedback.service';
 import {
   BadRequestException,
@@ -10,6 +11,7 @@ import {
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { UpdateRepairIntakeDto } from './dto/update-repair-intake.dto';
 import { CreateRepairDto } from './dto/create-repair.dto';
 import { AssignTechnicianDto } from './dto/assign-technician.dto';
 import { RepairStatusService } from './services/repair-status.service';
@@ -107,7 +109,9 @@ export class RepairsService {
         caseNumber,
         customerId: dto.customerId,
         deviceTitle: dto.deviceTitle,
-        serialNumber: dto.serialNumber,
+        serialNumber: dto.serialNumber?.trim() || null,
+        companySerialNumber: dto.companySerialNumber?.trim() || null,
+        accessories: (dto.accessories ?? []).map(item => ({name: item.name.trim(), quantity: item.quantity})),
         problemDescription: dto.problemDescription,
         type: dto.type,
         status: RepairStatus.REGISTERED,
@@ -181,6 +185,7 @@ export class RepairsService {
           { caseNumber: { contains: term, mode: 'insensitive' } },
           { deviceTitle: { contains: term, mode: 'insensitive' } },
           { serialNumber: { contains: term, mode: 'insensitive' } },
+          { companySerialNumber: { contains: term, mode: 'insensitive' } },
           { problemDescription: { contains: term, mode: 'insensitive' } },
           { description: { contains: term, mode: 'insensitive' } },
           {
@@ -1153,6 +1158,31 @@ export class RepairsService {
     return updated;
   }
 
+  async updateIntake(repairId: string, dto: UpdateRepairIntakeDto, user: AuthenticatedUser, matchedPermission?: MatchedPermission) {
+    return this.prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM "RepairCase" WHERE id = ${repairId} FOR UPDATE`;
+      const repair = await tx.repairCase.findUnique({where: {id: repairId}});
+      if (!repair) throw new NotFoundException("Repair not found");
+      this.assertCanAccessRepair(repair.technicianId, user, matchedPermission);
+      const locked: RepairStatus[] = [RepairStatus.DELIVERED, RepairStatus.CLOSED, RepairStatus.CANCELED, RepairStatus.REJECTED, RepairStatus.NO_REPAIR_REQUIRED];
+      if (locked.includes(repair.status)) throw new BadRequestException("ویرایش اقلام و سریال پرونده نهایی مجاز نیست");
+      return tx.repairCase.update({where:{id:repairId},data:{serialNumber:dto.serialNumber.trim() || null,companySerialNumber:dto.companySerialNumber.trim() || null,accessories:dto.accessories.map(a=>({name:a.name.trim(),quantity:a.quantity}))}});
+    });
+  }
+
+  async resendPod(repairId: string, user: AuthenticatedUser, matchedPermission?: MatchedPermission) {
+    const sms = await this.prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM "RepairCase" WHERE id = ${repairId} FOR UPDATE`;
+      const repair = await tx.repairCase.findUnique({where: {id: repairId}});
+      if (!repair) throw new NotFoundException("Repair not found");
+      this.assertCanAccessRepair(repair.technicianId, user, matchedPermission);
+      if (repair.status !== RepairStatus.READY_FOR_DELIVERY) throw new BadRequestException("دستگاه آماده تحویل نیست");
+      return issuePod(tx, repair, true);
+    });
+    this.feedback.log(sms);
+    return {sent: true, mode: "MOCK_SMS"};
+  }
+
   async changeStatus(
     repairId: string,
     newStatus: RepairStatus,
@@ -1160,6 +1190,7 @@ export class RepairsService {
     matchedPermission?: MatchedPermission,
     reason?: string,
     image?: Express.Multer.File,
+    podCode?: string,
   ) {
     const repair = await this.prisma.repairCase.findUnique({
       where: { id: repairId },
@@ -1200,9 +1231,18 @@ export class RepairsService {
     }
 
     let updatedRepair: RepairCaseModel;
+    let podSms: Awaited<ReturnType<typeof issuePod>> | null = null;
     let sms: Awaited<ReturnType<RepairFeedbackService["prepare"]>> = null;
     try {
-      updatedRepair = await this.prisma.$transaction(async (tx) => {
+      const result = await this.prisma.$transaction(async (tx) => {
+        await tx.$queryRaw`SELECT id FROM "RepairCase" WHERE id = ${repairId} FOR UPDATE`;
+        const current = await tx.repairCase.findUniqueOrThrow({where: {id: repairId}});
+        this.assertCanAccessRepair(current.technicianId, user, matchedPermission);
+        if (current.status !== repair.status) throw new ConflictException("وضعیت تعمیر تغییر کرده است");
+        if (newStatus === RepairStatus.DELIVERED) {
+          const error = await verifyPod(tx, repairId, podCode, user.id);
+          if (error) return {error} as const;
+        }
         // 2. Update Repair
         const updated = await tx.repairCase.update({
           where: { id: repairId, status: repair.status },
@@ -1266,9 +1306,15 @@ export class RepairsService {
           },
         });
 
-        sms = await this.feedback.prepare(tx, updated, newStatus);
-        return updated;
+        if (newStatus === RepairStatus.READY_FOR_DELIVERY) {
+          podSms = await issuePod(tx, updated, false);
+        } else {
+          sms = await this.feedback.prepare(tx, updated, newStatus);
+        }
+        return {updated} as const;
       });
+      if ("error" in result) throw new BadRequestException(result.error);
+      updatedRepair = result.updated;
     } catch (error) {
       if (imageStorageKey) {
         try {
@@ -1286,6 +1332,7 @@ export class RepairsService {
       throw error;
     }
     this.feedback.log(sms);
+    this.feedback.log(podSms);
     if (repair.technicianId && repair.technicianId !== user.id) {
       await this.notifications.create({
         userId: repair.technicianId,

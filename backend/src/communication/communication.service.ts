@@ -672,7 +672,7 @@ export class CommunicationService {
         return rows.map((r) => ({ entityType: query.type, entityId: r.id, label: r.organizationName || [r.firstName, r.lastName].filter(Boolean).join(' ') || r.mobile || 'مشتری', subtitle: r.mobile || r.city || null, href: `/dashboard/customers?customerId=${r.id}` }));
       }
       case ThreadEntityType.REPAIR: {
-        const rows = await this.prisma.repairCase.findMany({ where: search ? { OR: [{ caseNumber: { contains: search, mode: 'insensitive' } }, { deviceTitle: { contains: search, mode: 'insensitive' } }, { serialNumber: { contains: search, mode: 'insensitive' } }] } : {}, take, orderBy: { updatedAt: 'desc' } });
+        const rows = await this.prisma.repairCase.findMany({ where: search ? { OR: [{ caseNumber: { contains: search, mode: 'insensitive' } }, { deviceTitle: { contains: search, mode: 'insensitive' } }, { serialNumber: { contains: search, mode: 'insensitive' } }, { companySerialNumber: { contains: search, mode: 'insensitive' } }] } : {}, take, orderBy: { updatedAt: 'desc' } });
         return rows.map((r) => ({ entityType: query.type, entityId: r.id, label: `${r.caseNumber} — ${r.deviceTitle}`, subtitle: r.serialNumber || r.status, href: `/dashboard/repairs?repairId=${r.id}` }));
       }
       case ThreadEntityType.FORM: {
